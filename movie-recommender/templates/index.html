@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="AI-Powered Movie Recommendation System using K-Means Clustering" />
+    <title>CineAI - AI-Powered Movie Recommendations</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+      <div class="container">
+        <a class="navbar-brand" href="/">🎬 CineAI</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="/">🏠 Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#genres">🎬 Genres</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/admin/movies">⚙️ Admin</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="hero-content">
+        <h1>Discover Your Next Favorite Movie</h1>
+        <p>AI-Powered Recommendations Using Advanced K-Means Clustering</p>
+        <div class="search-container">
+          <input type="text" id="searchInput" placeholder="Search movies by title..." />
+          <button onclick="searchMovies()">Search</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Genres Selection -->
+    <section class="genres-section container" id="genres">
+      <h2 class="section-title text-center">✨ Explore by Genre (Auto-Update)</h2>
+      <p class="text-center text-muted" style="margin-bottom: 20px;">Select genres to get AI recommendations instantly</p>
+      <div class="genres-grid" id="genresGrid">
+        {% for genre in genres %}
+        <label class="genre-checkbox" style="--index: {{ loop.index }}">
+          <input
+            type="checkbox"
+            class="genre-input"
+            value="{{ genre }}"
+            onchange="handleGenreChange()">
+          <span class="genre-label">
+            <span class="genre-icon">{% if genre == 'action' %}⚡{% elif genre == 'drama' %}🎭{% elif genre == 'comedy' %}😂{% elif genre == 'horror' %}👻{% elif genre == 'romance' %}💕{% elif genre == 'thriller' %}🔪{% elif genre == 'sci-fi' %}🚀{% elif genre == 'animation' %}🎨{% elif genre == 'adventure' %}🗺️{% else %}🎥{% endif %}</span>
+            <span class="genre-name">{{ genre|capitalize }}</span>
+          </span>
+        </label>
+        {% endfor %}
+      </div>
+      <div style="text-align: center; margin-top: 15px;">
+        <button class="btn btn-sm btn-outline-secondary" onclick="clearGenres()">Clear All</button>
+      </div>
+    </section>
+
+    <!-- Movies Grid -->
+    <section class="movies-section container">
+      <h2 class="section-title mb-5" id="sectionTitle">All Movies</h2>
+      <div class="movies-container" id="moviesContainer">
+        {% for movie in movies %}
+        <div class="movie-card" style="--index: {{ loop.index }}">
+          <div class="movie-poster">
+            <img src="{% if movie.image.startswith('http') or movie.image.startswith('/') %}{{ movie.image }}{% else %}/static/images/{{ movie.image }}{% endif %}" alt="{{ movie.title }}" loading="lazy" onerror="this.src = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22220%22 height=%22330%22%3E%3Crect fill=%22%231e293b%22 width=%22220%22 height=%22330%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2216%22 fill=%22%2394a3b8%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22%3E🎬 No Image%3C/text%3E%3C/svg%3E'" />
+            <div class="movie-overlay">
+              <a href="/movie/{{ movie.id }}" class="btn btn-primary">View Details</a>
+            </div>
+          </div>
+          <div class="movie-info">
+            <h5 class="movie-title">{{ movie.title }}</h5>
+            <div class="movie-meta">
+              <span class="genre-badge">{{ movie.genre.split(', ')[0] }}</span>
+              <span class="year-badge">{{ movie.year }}</span>
+            </div>
+            <div class="movie-rating">
+              <span class="stars">{% for i in range(movie.rating|int) %}⭐{% endfor %}</span>
+              <span class="rating-num">{{ movie.rating }}/10</span>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      {% if not movies %}
+      <div class="text-center py-5">
+        <h3 style="color: var(--text-muted)">No movies found yet</h3>
+        <p style="color: var(--text-muted)">Go to <a href="/admin/movies">Admin Panel</a> to add movies</p>
+      </div>
+      {% endif %}
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-content">
+          <div class="footer-section">
+            <h5>🎬 CineAI</h5>
+            <p>AI-Powered movie recommendations powered by K-Means clustering algorithm.</p>
+            <p style="margin-top: 15px; font-size: 0.85rem;">Making movie discovery intelligent and personalized.</p>
+          </div>
+          <div class="footer-section">
+            <h5>Features</h5>
+            <a href="/">Home</a>
+            <a href="#genres">Explore Genres</a>
+            <a href="/admin/movies">Admin Panel</a>
+          </div>
+          <div class="footer-section">
+            <h5>Technology</h5>
+            <p style="font-size: 0.9rem;">K-Means Clustering</p>
+            <p style="font-size: 0.9rem;">Machine Learning</p>
+            <p style="font-size: 0.9rem;">AI Recommendations</p>
+          </div>
+        </div>
+        <div class="footer-divider"></div>
+        <div class="footer-bottom">
+          <p>&copy; 2026 CineAI. All rights reserved. | Crafted with ❤️ by AI</p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+      // Add fade-in animation to cards
+      document.querySelectorAll('.movie-card').forEach((card, index) => {
+        card.style.setProperty('--index', index + 1);
+      });
+    </script>
+  </body>
+</html>
